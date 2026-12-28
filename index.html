@@ -419,6 +419,39 @@ function clean(o){if(!o||!Array.isArray(o.log))throw new Error();const has=(a,k)
 for(const k in o.links||{})if(has(X,k)&&/^https:\/\//.test(o.links[k]))links[k]=String(o.links[k]);
 return{links,draft:null,bk:Date.now(),log:o.log.filter(e=>e&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&has(NM,e.t)&&(e.t!='sala'||[0,1,2,3,'f'].includes(e.d))).map(e=>({ts:+e.ts||0,date:e.date,t:e.t,d:e.t=='sala'?e.d:null,mode:e.mode=='l'?'l':'n',o:!!e.o,min:+e.min||0,int:['suave','moderada','alta'].includes(e.int)?e.int:'',dur:+e.dur||0,
 ex:(e.ex||[]).filter(x=>x&&has(X,x.id)&&Array.isArray(x.sets)&&x.sets.length).map(x=>({id:x.id,main:has(X,x.main)?x.main:x.id,lo:+x.lo||1,hi:+x.hi||1,rir:x.rir==null?null:+x.rir,sets:x.sets.map(s=>({w:+s.w||0,r:+s.r||0}))}))}))}}
+/* Copia en Google Sheets */
+const GK='entreno1-hoja';let gs={url:'',sent:'',at:0},gBusy=false,gErr=false,gT=null;
+try{gs={...gs,...JSON.parse(localStorage.getItem(GK)||'{}')}}catch(e){}
+const gSave=()=>localStorage.setItem(GK,JSON.stringify(gs));
+const gData=()=>JSON.stringify({log:db.log,links:db.links});
+const gHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+'/'+t.length};
+async function gCall(url,o){const r=await fetch(url,{method:'POST',body:JSON.stringify(o)}),j=await r.json();if(!j.ok)throw new Error(j.error||'Error');return j}
+function gRows(){const R=[['Fecha','Sesión','Ejercicio','Serie','Kilos','Los kilos son','Repeticiones','Segundos','Minutos','Intensidad']];
+for(const e of db.log){if(!(e.ex||[]).length){R.push([e.date,title(e),'','','','','','',e.min||'',e.int||'']);continue}
+for(const x of e.ex)x.sets.forEach((s,i)=>{const t=ty(x.id);R.push([e.date,title(e),X[x.id][0],i+1,bw(x.id)?'':s.w,t=='d'?'Por lado':t=='a'?'Ayuda':t=='k'?'Total':'',t=='s'?'':s.r,t=='s'?s.r:'','',''])})}
+return R}
+async function gSync(){if(!gs.url||gBusy)return;const d=gData(),h=gHash(d);if(h===gs.sent)return;gBusy=true;let ok=false;
+try{await gCall(gs.url,{a:'save',rows:gRows(),copy:d});gs.sent=h;gs.at=Date.now();gSave();db.bk=gs.at;store0();gErr=false;ok=true}catch(e){gErr=true}
+gBusy=false;if(view.v=='aj')render();if(ok&&gHash(gData())!==gs.sent)gLater()}
+function gLater(){clearTimeout(gT);gT=setTimeout(gSync,800)}
+const store0=store;store=()=>{store0();if(gs.url)gLater()};
+const aj0=V.aj;V.aj=()=>{const on=!!gs.url,ok=on&&gHash(gData())===gs.sent;let o=aj0();
+if(on)o=o.replace('Tus datos solo están en este móvil.','Tus datos están en este móvil y en tu hoja de Google.');
+return o+`<p class="x" style="border-top:1px solid var(--l)">Hoja de Google: ${!on?'sin conectar.':ok?'al día. Último envío: '+new Date(gs.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':gErr?'<span class="o">no se ha podido enviar. Se reintentará al abrir la app con conexión.</span>':'hay cambios por enviar.'}</p>`+
+(on?btn('gnow','','<span class="h">Enviar ahora</span>')+btn('gget','','<span class="h">Recuperar desde la hoja</span><span class="q">Sustituye lo que haya en la app</span>')+btn('goff','','<span class="o">Desconectar la hoja</span>'):btn('gset','','<span class="h">Conectar hoja</span><span class="q">Pega la URL del script</span>'))};
+function gLoad(t){const n=clean(JSON.parse(t));if(!confirm(`La hoja tiene ${n.log.length} registros y sustituirá los ${db.log.length} de la app${db.draft?', incluida la sesión sin terminar':''}. ¿Continuar?`))return false;db=n;store0();return true}
+A.gset=async()=>{const u=(prompt('Pega la URL del script. Termina en /exec')||'').trim();if(!u)return;
+if(!/^https:\/\/script\.google\.com\/(a\/)?macros\/.+\/exec$/.test(u))return alert('La URL debe empezar por https://script.google.com y terminar en /exec.');
+try{const j=await gCall(u,{a:'get'}),n=j.copy?JSON.parse(j.copy).log.length:0;
+if(n&&!db.log.length){if(!gLoad(j.copy))return}
+else if(n&&!confirm(`La hoja ya tiene ${n} registros. Se sustituirán por los ${db.log.length} de este móvil. ¿Continuar?`))return;
+gs={url:u,sent:'',at:0};gSave();await gSync();render();alert(gErr?'Conectada, pero ha fallado el primer envío.':'Hoja conectada.')}
+catch(e){alert('No se ha podido conectar. Revisa la URL y que el acceso sea para cualquier usuario.')}};
+A.gnow=async()=>{gs.sent='';await gSync();alert(gErr?'No se ha podido enviar.':'Hoja actualizada.')};
+A.gget=async()=>{try{const j=await gCall(gs.url,{a:'get'});if(!j.copy)return alert('La hoja aún no tiene ninguna copia.');if(gLoad(j.copy)){unlock();go('prog')}}catch(e){alert('No se ha podido leer la hoja.')}};
+A.goff=()=>{if(confirm('¿Desconectar? La hoja se conserva, pero dejará de actualizarse.')){gs={url:'',sent:'',at:0};gSave();render()}};
+addEventListener('online',gSync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)gSync()});
+gSync();
 history.replaceState(view,'');render();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(db.draft&&db.draft.rEnd>Date.now())wake();if(view.v=='hoy')render()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
