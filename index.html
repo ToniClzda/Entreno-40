@@ -215,7 +215,7 @@ const mus=a=>a.find(e=>MUS.includes(e.t));
 const legs=a=>a.find(e=>['func','pump','peso','hiit'].includes(e.t)||(e.t=='sala'&&[0,2,'f'].includes(e.d))||(e.t=='ciclo'&&e.int=='alta'));
 const heavy=d=>d===0||d===2||d==='f';
 function lastI(d){for(let i=db.log.length-1;i>=0;i--)if(db.log[i].t=='sala'&&db.log[i].d===d)return i;return -1}
-const nextD=()=>[1,2,3].reduce((b,i)=>lastI(i)<lastI(b)?i:b,0);
+const nextD=(t=today())=>{const m=monday(t),n=db.log.filter(e=>e.t=='sala'&&e.d!=='f'&&e.date>=m).length;return(n>=3?[1,2,3]:[1,2]).reduce((b,i)=>lastI(i)<lastI(b)?i:b,0)};
 let tom=false,tired=false;
 function load(d){let m;
 if(tired)return[2,'Hoy no estás recuperado.'];
@@ -452,6 +452,37 @@ A.gget=async()=>{try{const j=await gCall(gs.url,{a:'get'});if(!j.copy)return ale
 A.goff=()=>{if(confirm('¿Desconectar? La hoja se conserva, pero dejará de actualizarse.')){gs={url:'',sent:'',at:0};gSave();render()}};
 addEventListener('online',gSync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)gSync()});
 gSync();
+/* Nombres de los días e inicio según lo hecho hoy y ayer */
+const DN=['Espalda y glúteo','Pecho y espalda','Pierna y pecho','Torso y abdomen'];
+const DT=['También pecho, bíceps y hombro','También pierna y tríceps','También espalda, brazos y hombro posterior','Opcional. Espalda, pecho y brazos'];
+const salaWeek=t=>db.log.filter(e=>e.t=='sala'&&e.date>=monday(t)).length;
+const extra=t=>[0,6].includes(day(t).getDay())&&salaWeek(t)==3;
+const dname=t=>t==shift(today(),1)?'mañana':'el '+day(t).toLocaleDateString('es-ES',{weekday:'long'});
+function advice(){const t=today(),td=at(0),y=at(1),sy=y.find(e=>e.t=='sala'),m0=mus(td),tm=shift(t,1);
+if(td.length)return{k:'done',next:td.some(e=>e.t=='sala')&&!extra(tm)?shift(t,2):tm,soft:m0&&m0.t!='sala'};
+if(tired)return{k:'rest',why:'Hoy no estás recuperado.',next:tm};
+if(sy&&!extra(t))return{k:'rest',why:'Ayer hiciste '+title(sy)+' en sala.',next:tm};
+return{k:'sala',note:sy?'Cuarta sesión de la semana, opcional.':''}}
+V.hoy=()=>{const a=advice(),n=nextD(),li=lastI(n),[lv,why]=load(n),d=db.draft,td=at(0),first=db.log[0];
+const old=first&&Date.now()-(db.bk||first.ts)>2592e6,tr=[...td].reverse().find(e=>e.ex.length);
+const otra=btn('go','pick','<span class="h">Otra sesión de sala</span><span class="q">Otro día, más tiempo o full-body</span>');let hero;
+if(a.k=='sala')hero=`<div class="hero"><p style="font-weight:500">Próxima sesión de sala${n==3?' (opcional)':''}</p><p class="h" style="font-size:34px">${DN[n]}</p><div style="display:flex;align-items:flex-end;gap:18px;margin-top:12px"><p class="h" style="font-size:210px;line-height:.74;padding-bottom:12px" aria-label="Día ${n+1}">${n+1}</p><div style="font-size:14px;line-height:1.45;padding-bottom:8px">${D[n].map(i=>`<p>${X[i][0].split(',')[0]}</p>`).join('')}</div></div><p style="font-size:14px">${li<0?'Aún sin registros':'Última vez: '+fd(db.log[li].date)}</p>${goB('start','Empezar',n)}</div>${otra}${lv||a.note?`<div class="warn"><p>${a.note||why+' Puedes ir igualmente; si lo notas, haz menos series.'}</p>${lv?`<div class="bt">${btn('light',n+','+lv,'Ir con menos series','sm')}</div>`:''}</div>`:''}`;
+else{const x=nextD(a.next),done=a.k=='done';
+hero=`<div class="hero"><p style="font-weight:500">${done?'Hoy: '+td.map(title).join(', '):'Hoy te conviene'}</p><p class="h" style="font-size:76px;line-height:.95;margin:10px 0">${done?'Por hoy, hecho':'Descansar'}</p><p style="padding-bottom:14px">${done?'':a.why+' Si te apetece moverte, un paseo o Ciclo Training suave.'}</p>${done?(tr?goB('go','Ver resumen','sum:'+tr.ts):''):goB('rest','Registrar descanso')}</div>
+<div class="x"><p class="q">Próxima sesión de sala</p><p class="h" style="font-size:36px">Día ${x+1}, ${dname(a.next)}</p><p>${DN[x]}</p><p class="q">${done&&a.next!=shift(today(),1)?'Mañana: descanso o Ciclo Training suave.':a.soft?'Si mañana te notas cargado, haz menos series o déjalo un día más.':x==3?'Opcional: ya llevas 3 sesiones en sala.':DT[x]}</p></div>
+${btn('start',n,`<span class="h">Ir a sala igualmente</span><span class="q">Día ${n+1}, hoy</span>`)}${otra}`}
+return `<p class="x">${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</p>
+${d?btn('go','ses',`<span class="h">Seguir con ${title(d)}</span><span class="y">Sin terminar</span>`):''}${hero}
+<p class="x q" style="padding-bottom:8px;border-top:1px solid var(--l)">${a.k=='sala'?'¿No puedes ir a sala?':'Otras opciones'}</p>
+${btn('go','tarde','<span class="h">Clase dirigida</span><span class="q">Te digo cuál encaja hoy</span>')}${btn('go','casa','<span class="h">Peso corporal</span><span class="q">Full-body sin gimnasio</span>')}${a.k=='sala'?btn('rest','','<span class="h">Hoy descanso</span><span class="q">No se acumula nada</span>'):''}
+<div class="x" style="border-top:1px solid var(--l)"><label class="chk"><input type="checkbox" data-c="tom" ${tom?'checked':''}>Mañana iré a sala</label><label class="chk"><input type="checkbox" data-c="tired" ${tired?'checked':''}>He dormido poco o tengo las piernas cargadas</label></div>
+${old?btn('go','aj','<span>Hace más de un mes que no guardas una copia</span><span class="y">Exportar</span>'):''}
+<div class="x" style="margin-top:auto;border-top:1px solid var(--l)">${bar()}</div>`};
+V.pick=()=>{const n=nextD(),f=(a,v,t,s,r='')=>btn(a,v,`<span><span class="h">${t}</span><br><span class="q">${s}</span></span><span class="y" style="white-space:nowrap">${r}</span>`);
+return top_('Sala')+D.map((_,i)=>f('start',i,`Día ${i+1} · ${DN[i]}`,DT[i],i==n?'Te toca':'')).join('')+f('start','f','Full-body comodín','Cuerpo entero, para semanas con una sola visita')+f('long',n,`Día ${n+1} con más tiempo`,'Dos series extra y 15 min de cardio suave')};
+const sum0=V.sum,prog0=V.prog;
+V.sum=ts=>sum0(ts).replace(/<p>Día (\d) terminado<\/p>/,(_,i)=>`<p>Día ${i} terminado<br><span class="q">${DN[i-1]}</span></p>`).replace(/font-size:36px">Día (\d)<\/p>/,(m,i)=>m+`<p class="q">${DN[i-1]}</p>`);
+V.prog=()=>prog0().replace(/padding-left:12px">Día (\d)<\/span>/g,(_,i)=>`padding-left:12px">Día ${i}<br><span class="q" style="font-family:Barlow,sans-serif">${DN[i-1]}</span></span>`);
 history.replaceState(view,'');render();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(db.draft&&db.draft.rEnd>Date.now())wake();if(view.v=='hoy')render()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
