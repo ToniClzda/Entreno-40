@@ -139,7 +139,67 @@ const side=`<path class="b" d="M${s}L${c}L${r}L${f}M${s}L${e}L${m}"/><path class
 return `<div><svg viewBox="0 0 100 100" aria-hidden="true"><path class="pr" d="${g[3]||'M0 0'}"/>${o.p?`<path class="pr" d="${o.p[i]}"/>`:''}${o.c?`<path class="pr" style="stroke-width:1.5" d="M${m}L${o.c.join(' ')}"/>`:''}${o.l?`<path class="b" style="stroke:#55554f" d="${o.l[i]}"/>`:''}${side}${o.f?`<g transform="matrix(-1 0 0 1 100 0)">${side}</g><path class="b" d="M42 30H58M45 56H55M50 26V56"/>`:''}<circle cx="${a[0]}" cy="${a[1]}" r="6.5" fill="#8b8b84"/></svg><span class="q">${i?'Final':'Inicio'}</span></div>`};
 return `<div class="fig">${one(0)}${one(1)}</div>`}
 
-/* Datos */
+/* Técnica de las alternativas */
+Object.assign(F,{
+dom:[[46,29,50,40,50,67,52,85,38,95,51,26,52,12],[46,7,48,24,48,50,52,70,38,84,57,28,52,12],'T','M38 11H66',{}],
+rdl:[[50,16,50,28,50,56,51,76,50,95,51,43,53,57],[74,36,64,42,38,54,48,74,50,95,63,57,62,71],'Q','M4 98H96',{w:1}],
+fdf:[[20,44,30,48,56,62,74,71,92,84,31,62,30,76],[18,70,28,74,54,78,73,81,92,84,40,64,30,76],'S','M22 80H38V88H22ZM5 89H97',{}],
+bay:[[50,16,50,28,50,56,51,76,50,95,43,42,36,55],[50,16,50,28,50,56,51,76,50,95,43,42,54,33],'B','',{c:[8,90]}],
+elk:[[50,30,50,42,50,66,50,88,34,90,54,56,52,70],[50,30,50,42,50,66,50,88,34,90,65,43,79,42],'S','M4 94H96',{c:[10,88]}],
+rpb:[[41,30,40,42,36,70,56,60,76,72,54,48,68,52],[41,30,40,42,36,70,56,60,76,72,28,51,41,56],'T','M26 76H46M80 60V84',{c:[98,58]}],
+rmn:[[77,42,66,46,38,50,40,73,40,95,66,61,66,75],[77,42,66,46,38,50,40,73,40,95,54,38,58,52],'T','M56 78H96M62 78V95M90 78V95',{w:1,l:['M66 46L78 60L78 75','M66 46L78 60L78 75']}],
+hack:[[34,18,36,30,44,56,60,72,64,94,48,38,44,26],[39,36,41,48,49,74,70,73,64,94,53,56,49,44],'Q','M24 10L46 82M54 98H76',{}],
+smu:[[50,16,50,28,50,56,51,76,50,95,44,40,48,28],[58,33,54,44,42,70,62,76,50,95,46,55,50,44],'Q','M4 98H96',{w:1}],
+cfo:[[12,54,24,58,52,58,74,60,95,60,24,72,24,84],[12,54,24,58,52,58,74,60,76,38,24,72,24,84],'Q','M14 66H74M34 66V90M66 66V90',{}],
+pbm:[[16,56,28,60,56,60,76,58,76,82,38,68,37,53],[16,56,28,60,56,60,76,58,76,82,30,45,31,30],'S','M8 67H60M18 67V88M54 67V88',{w:1}],
+paj:[[46,30,45,42,42,70,64,68,64,90,59,44,73,45],[46,30,45,42,42,70,64,68,64,90,33,44,20,45],'S','M30 77H54M54 48V64',{}],
+pab:[[70,36,60,42,40,62,36,82,24,96,61,57,62,71],[70,36,60,42,40,62,36,82,24,96,48,34,36,26],'S','M66 52L44 72V96',{w:1}],
+pau:[[50,16,50,28,50,56,51,76,50,95,64,32,78,34],[50,16,50,28,50,56,51,76,50,95,36,30,22,32],'S','',{c:[98,30]}],
+tmo:[[46,30,45,42,42,70,64,68,64,90,49,27,38,19],[46,30,45,42,42,70,64,68,64,90,49,27,51,12],'B','M30 77H54M42 77V94',{w:1}],
+cct:[[16,56,28,60,56,60,76,58,76,82,30,75,32,88],[16,56,28,60,56,60,76,58,76,82,30,75,44,71],'B','M8 67H60M18 67V96M54 67V96',{w:1}],
+crm:[[46,30,45,42,42,70,64,68,64,90,58,38,55,24],[70,39,60,47,42,70,64,68,64,90,74,53,78,39],'T','M30 77H54M42 77V94',{}],
+erc:[[46,29,50,40,50,67,51,83,49,97,51,26,52,12],[46,29,50,40,50,67,70,62,72,82,51,26,52,12],'T','M38 11H66',{}],
+fde:[[20,54,30,56,56,58,74,59,92,60,31,70,30,84],[18,75,28,76,54,69,73,65,92,60,42,72,30,84],'S','M86 66H98M92 66V89M5 89H97',{}],
+rto:[[35,19,40,30,52,55,60,75,68,94,54,34,68,38],[52,14,54,26,60,53,64,74,68,94,55,41,68,38],'T','M82 4V96M4 98H96',{c:[80,38]}],
+h1:[[18,54,28,58,48,76,67,63,74,84,36,70,46,82],[18,54,28,58,54,58,75,62,74,84,38,70,46,82],'G','M18 66H36M27 66V90M5 90H95',{l:['M48 76L62 58L82 52','M54 58L74 52L94 48']}],
+pla:[[18,62,28,66,54,72,73,77,92,83,28,84,42,85],[18,62,28,66,54,72,73,77,92,83,15,72,3,68],'T','M4 89H98',{l:['M28 66L28 84L42 85','M28 66L28 84L42 85']}]});
+Object.entries({
+dom:['dom','Cuelga con los hombros activos. Tira llevando los codos abajo hasta pasar la barbilla y baja controlando, sin balanceo.'],
+dos:['dom','Palmas hacia ti, manos a la anchura de los hombros. Sube sin balanceo y baja controlando.'],
+htb:['ht','Barra acolchada sobre la cadera y espalda alta en el banco. Sube hasta alinear tronco y muslos, sin arquear la lumbar.'],
+rdl:['rdl','Rodillas algo flexionadas. Lleva la cadera atrás con la espalda recta y las mancuernas cerca de las piernas. Para al notar el estiramiento.'],
+pim:['pi','Banco inclinado y escápulas atrás. Baja hasta los lados del pecho y empuja sin chocar las mancuernas.'],
+pis:['pi','Banco inclinado bajo la barra. Baja a la parte alta del pecho y empuja. Ajusta los topes de seguridad.'],
+fdf:['fdf','Manos sobre apoyos firmes. Baja el pecho algo por debajo de las manos, solo hasta donde el hombro esté cómodo.'],
+bay:['bay','De espaldas a la polea baja, con el codo algo por detrás del tronco. Flexiona sin adelantar el codo.'],
+elk:['elk','De rodillas junto a la polea baja. Eleva el brazo contrario hasta la altura del hombro, sin inclinarte.'],
+elm:['el','Alinea los hombros con el eje de la máquina y eleva sin encogerlos. El dibujo muestra solo el recorrido de los brazos.'],
+elb:['el','Pecho apoyado en el banco inclinado para no usar impulso. El dibujo muestra solo el recorrido de los brazos.'],
+rpb:['rpb','Tronco estable y rodillas algo flexionadas. Lleva los codos atrás sin balancearte.'],
+rmn:['rmn','Mano contraria apoyada y espalda recta. Lleva el codo hacia la cadera sin girar el tronco.'],
+hack:['hack','Espalda y cadera pegadas al respaldo, talones apoyados. Baja controlando mientras la lumbar siga apoyada.'],
+pend:['hack','Espalda pegada al respaldo y talones apoyados. Baja despacio. La máquina describe un arco, distinto al del dibujo.'],
+smu:['smu','Barra sobre la espalda alta y topes ajustados. Baja con la espalda firme y las rodillas en línea con los pies.'],
+cfo:['cfo','Cadera pegada al banco. Flexiona las rodillas y baja lento. Si la máquina es de sentado, sirve la misma idea.'],
+ebr:['tv','Codos fijos junto al cuerpo. Extiende del todo y vuelve controlando.'],
+rom:['pf','Codos apuntando al techo. Baja la barra despacio hacia la frente o algo por detrás y extiende.'],
+pbm:['pbm','Escápulas atrás y pies apoyados. Baja hasta los lados del pecho y empuja.'],
+pbb:['pbm','Escápulas atrás y pies apoyados. Baja la barra al pecho sin rebotar. Usa topes de seguridad o pide ayuda.'],
+scp:['cd','Brazo apoyado del todo en el banco. Baja casi hasta extender y sube sin despegar el codo.'],
+paj:['paj','Pecho apoyado y codos algo flexionados. Abre los brazos hacia atrás sin encoger los hombros.'],
+pab:['pab','Pecho apoyado en el banco inclinado. Abre los brazos hacia los lados con los codos algo flexionados.'],
+pau:['pau','Polea a la altura del hombro. Abre el brazo hacia fuera y atrás sin girar el tronco.'],
+tmo:['tmo','Codo alto y quieto. Baja la mancuerna por detrás de la cabeza y extiende sin arquear la lumbar.'],
+cct:['cct','Tumbado en un banco alto, con los brazos colgando hasta donde el hombro esté cómodo. Flexiona sin mover el codo.'],
+crm:['crm','Cadera quieta. Acerca las costillas a la pelvis sin tirar con los brazos.'],
+erc:['erc','Cuelga sin balanceo. Sube las rodillas enrollando la pelvis y baja lento.'],
+fde:['fde','Pies en una silla estable y cuerpo en línea. Baja el pecho sin hundir la cadera.'],
+rto:['rto','Puerta cerrada que abra hacia el lado contrario al que tiras, con la toalla bien trabada. Prueba antes con poco peso.'],
+h1:['h1','Espalda alta en el sofá y un solo pie apoyado. Sube con la pelvis nivelada y pausa 2 segundos arriba.'],
+pla:['pla','Cuerpo en línea. Levanta un brazo cada vez sin que gire ni se hunda la cadera.']
+}).forEach(([id,[g,t]])=>{X[id][4]=t;X[id][5]=g});
+   
+   /* Datos */
 const KEY='entreno1';
 let db={log:[],links:{},draft:null,bk:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.log))db={...db,...s}}catch(e){}
@@ -329,6 +389,20 @@ function clean(o){if(!o||!Array.isArray(o.log))throw new Error();const has=(a,k)
 for(const k in o.links||{})if(has(X,k)&&/^https:\/\//.test(o.links[k]))links[k]=String(o.links[k]);
 return{links,draft:null,bk:Date.now(),log:o.log.filter(e=>e&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&has(NM,e.t)&&(e.t!='sala'||[0,1,2,3,'f'].includes(e.d))).map(e=>({ts:+e.ts||0,date:e.date,t:e.t,d:e.t=='sala'?e.d:null,mode:e.mode=='l'?'l':'n',min:+e.min||0,int:['suave','moderada','alta'].includes(e.int)?e.int:'',dur:+e.dur||0,
 ex:(e.ex||[]).filter(x=>x&&has(X,x.id)&&Array.isArray(x.sets)&&x.sets.length).map(x=>({id:x.id,main:has(X,x.main)?x.main:x.id,lo:+x.lo||1,hi:+x.hi||1,rir:x.rir==null?null:+x.rir,sets:x.sets.map(s=>({w:+s.w||0,r:+s.r||0}))}))}))}}
+/* Menú inferior y texto de la barra */
+const navCss=document.createElement('style'),nav=document.createElement('nav');
+navCss.textContent=`nav{position:sticky;bottom:0;z-index:2;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:#000;border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom)}
+nav[hidden]{display:none}
+nav button{text-align:center;min-height:58px;font:500 20px 'Barlow Condensed',Impact,sans-serif;color:var(--q);border-top:3px solid transparent}
+nav button[aria-current]{color:var(--y);border-color:var(--y)}
+#app button.q[data-a=go][data-v=prog],#app button.q[data-a=go][data-v=aj]{display:none}`;
+document.head.append(navCss);document.body.append(nav);
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+const render0=render,bar0=bar;
+render=()=>{render0();nav.hidden=['ses','sum'].includes(view.v);
+const on=['prog','ej','det'].includes(view.v)?'prog':view.v=='aj'?'aj':'hoy';
+nav.innerHTML=[['hoy','Entrenar'],['prog','Progreso'],['aj','Ajustes']].map(([v,t])=>`<button data-v="${v}" ${v==on?'aria-current="page"':''}>${t}</button>`).join('')};
+bar=m=>bar0(m).replace(/(?:Falta un disco|Faltan (\d) discos) de fuerza/g,(_,n)=>`${3-(n||1)} de 3 sesiones de fuerza${m?'':' esta semana'}`);
 history.replaceState(view,'');render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view.v=='hoy')render()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
